@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Savage Run - A next-generation 3D survival runner with AI pathfinding">
+    <title>Savage Run — Survive the Hunt</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- MAIN MENU -->
+    <div id="mainMenu" class="overlay active">
+        <div class="menu-bg-particles"></div>
+        <div class="menu-content">
+            <h1 class="game-title">
+                <span class="title-savage">SAVAGE</span>
+                <span class="title-run">RUN</span>
+            </h1>
+            <p class="tagline">Survive the Hunt. Outsmart the Predator.</p>
+            <div class="map-select">
+                <h2>SELECT ENVIRONMENT</h2>
+                <div class="map-cards">
+                    <div class="map-card selected" data-map="jungle">
+                        <div class="map-icon">🌿</div>
+                        <h3>Savage Jungle</h3>
+                        <p>Dense foliage, rivers, cliffs</p>
+                    </div>
+                    <div class="map-card" data-map="ruins">
+                        <div class="map-icon">🏛️</div>
+                        <h3>Ancient Ruins</h3>
+                        <p>Collapsing paths, traps, fire</p>
+                    </div>
+                    <div class="map-card" data-map="urban">
+                        <div class="map-icon">🏙️</div>
+                        <h3>Urban Chaos</h3>
+                        <p>Vehicles, alleys, debris</p>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button id="startBtn" class="btn-primary">
+                    <span class="btn-text">BEGIN THE RUN</span>
+                    <span class="btn-glow"></span>
+                </button>
+                <button id="howToPlayBtn" class="btn-secondary">HOW TO PLAY</button>
+            </div>
+            <div class="controls-hint">
+                <p>WASD/Arrows: Move | Space: Jump | Shift: Slide | Z: Sprint | E: Use Power-up</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="howToPlayModal" class="overlay">
+        <div class="htp-modal">
+            <button id="htpCloseBtn" class="htp-close">&times;</button>
+            <h2 class="htp-title">HOW TO PLAY</h2>
+
+            <div class="htp-sections">
+                <div class="htp-section">
+                    <h3>🎯 OBJECTIVE</h3>
+                    <p>You are being hunted by a savage predator. Run <strong>400 meters</strong> to the goal to escape. Use your reflexes, the AI-guided path on the mini-map, and power-ups to survive.</p>
+                </div>
+
+                <div class="htp-section">
+                    <h3>🎮 CONTROLS</h3>
+                    <div class="htp-controls-grid">
+                        <div class="htp-key-row"><span class="htp-key">W A S D</span><span>or</span><span class="htp-key">Arrow Keys</span><span class="htp-desc">Switch Lanes (Left / Right)</span></div>
+                        <div class="htp-key-row"><span class="htp-key">SPACE</span><span class="htp-desc">Jump over obstacles</span></div>
+                        <div class="htp-key-row"><span class="htp-key">SHIFT</span><span class="htp-desc">Slide under barriers</span></div>
+                        <div class="htp-key-row"><span class="htp-key">Z</span><span class="htp-desc">Sprint (uses stamina)</span></div>
+                        <div class="htp-key-row"><span class="htp-key">E</span><span class="htp-desc">Activate held power-up</span></div>
+                    </div>
+                </div>
+
+                <div class="htp-section">
+                    <h3>🗺️ AI PATHFINDING</h3>
+                    <p>The <strong>mini-map</strong> (bottom-right) shows:</p>
+                    <ul>
+                        <li><span class="legend-player">● Green</span> — Your position</li>
+                        <li><span class="legend-predator">● Red</span> — The predator</li>
+                        <li><span class="legend-goal">● Gold</span> — The escape goal</li>
+                        <li><span class="legend-path">— Blue line</span> — AI-calculated safe path</li>
+                    </ul>
+                    <p>The path auto-switches between <strong>SAFE</strong>, <strong>BALANCED</strong>, and <strong>RISKY</strong> based on predator proximity.</p>
+                </div>
+
+                <div class="htp-section">
+                    <h3>⚡ POWER-UPS</h3>
+                    <div class="htp-powerups">
+                        <div class="htp-pu"><span class="htp-pu-icon">👻</span><strong>Invisibility</strong> — Predator loses track (5s)</div>
+                        <div class="htp-pu"><span class="htp-pu-icon">⚡</span><strong>Speed Boost</strong> — 2× movement speed (4s)</div>
+                        <div class="htp-pu"><span class="htp-pu-icon">🌀</span><strong>Fake Path</strong> — Misleads predator AI (6s)</div>
+                    </div>
+                    <p>Collect glowing gems on the track, then press <span class="htp-key small">E</span> to activate.</p>
+                </div>
+
+                <div class="htp-section">
+                    <h3>⚠️ DANGER SYSTEM</h3>
+                    <ul>
+                        <li>The <strong>danger indicator</strong> (top-right) warns you when the predator is close.</li>
+                        <li>Screen edges glow <strong style="color:#ff4444">red</strong> when in critical danger.</li>
+                        <li>You can survive <strong>3 obstacle hits</strong> — after that, you're caught!</li>
+                        <li>The predator gets <strong>faster and smarter</strong> over time.</li>
+                    </ul>
+                </div>
+
+                <div class="htp-section">
+                    <h3>💡 TIPS</h3>
+                    <ul>
+                        <li>Follow the blue AI path on the mini-map for the safest route.</li>
+                        <li>Save sprint for when the predator is close — watch your stamina!</li>
+                        <li>Jump over low obstacles, slide under overhead barriers.</li>
+                        <li>Dodge left/right to avoid rocks and pillars blocking lanes.</li>
+                        <li>Save power-ups for emergencies — they can save your life!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <button id="htpGotItBtn" class="btn-primary">
+                <span class="btn-text">GOT IT — LET'S RUN!</span>
+                <span class="btn-glow"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- INTRO CINEMATIC -->
+    <div id="introOverlay" class="overlay">
+        <div class="intro-text">
+            <p id="introLine1" class="intro-line">The hunt has begun...</p>
+            <p id="introLine2" class="intro-line">Something is watching.</p>
+            <p id="introLine3" class="intro-line">RUN.</p>
+        </div>
+    </div>
+
+    <!-- GAME HUD -->
+    <div id="gameHUD" class="hud hidden">
+        <!-- Top Bar -->
+        <div class="hud-top">
+            <div class="hud-score">
+                <div class="score-label">DISTANCE</div>
+                <div id="scoreValue" class="score-value">0m</div>
+            </div>
+            <div class="hud-time">
+                <div class="time-label">SURVIVED</div>
+                <div id="timeValue" class="time-value">0:00</div>
+            </div>
+        </div>
+
+        <!-- Stamina Bar -->
+        <div class="hud-stamina">
+            <div class="stamina-label">STAMINA</div>
+            <div class="stamina-bar-container">
+                <div id="staminaBar" class="stamina-bar"></div>
+            </div>
+        </div>
+
+        <!-- Danger Indicator -->
+        <div id="dangerIndicator" class="danger-indicator">
+            <div class="danger-pulse"></div>
+            <span id="dangerText">SAFE</span>
+        </div>
+
+        <!-- Power-up Slot -->
+        <div id="powerupSlot" class="powerup-slot hidden">
+            <div id="powerupIcon" class="powerup-icon"></div>
+            <div id="powerupName" class="powerup-name"></div>
+            <div class="powerup-key">E</div>
+        </div>
+
+        <!-- Active Power-up Timer -->
+        <div id="activePowerup" class="active-powerup hidden">
+            <div id="activePowerupName" class="active-name"></div>
+            <div class="active-timer-bar">
+                <div id="activePowerupTimer" class="active-timer-fill"></div>
+            </div>
+        </div>
+
+        <!-- Mini-map -->
+        <div class="hud-minimap">
+            <canvas id="minimapCanvas" width="200" height="200"></canvas>
+            <div class="minimap-legend">
+                <span class="legend-player">● You</span>
+                <span class="legend-predator">● Predator</span>
+                <span class="legend-goal">● Goal</span>
+                <span class="legend-path">— AI Path</span>
+            </div>
+        </div>
+
+        <!-- Path Strategy -->
+        <div id="pathStrategy" class="path-strategy">
+            <span class="strategy-label">PATH:</span>
+            <span id="strategyValue" class="strategy-value">BALANCED</span>
+        </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div id="gameOverOverlay" class="overlay">
+        <div class="gameover-content">
+            <h1 id="gameOverTitle" class="gameover-title">CAUGHT</h1>
+            <p id="gameOverSubtitle" class="gameover-subtitle">The predator was faster...</p>
+            <div class="gameover-stats">
+                <div class="stat">
+                    <span class="stat-label">Distance</span>
+                    <span id="finalDistance" class="stat-value">0m</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Time Survived</span>
+                    <span id="finalTime" class="stat-value">0:00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Obstacles Dodged</span>
+                    <span id="finalObstacles" class="stat-value">0</span>
+                </div>
+            </div>
+            <div class="gameover-buttons">
+                <button id="retryBtn" class="btn-primary">
+                    <span class="btn-text">TRY AGAIN</span>
+                    <span class="btn-glow"></span>
+                </button>
+                <button id="menuBtn" class="btn-secondary">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Red vignette for danger -->
+    <div id="dangerVignette" class="danger-vignette"></div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="overlay active">
+        <div class="loading-content">
+            <h1 class="game-title small">
+                <span class="title-savage">SAVAGE</span>
+                <span class="title-run">RUN</span>
+            </h1>
+            <div class="loading-bar-container">
+                <div id="loadingBar" class="loading-bar"></div>
+            </div>
+            <p id="loadingText" class="loading-text">Initializing...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/pathfinding.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/obstacles.js"></script>
+    <script src="js/powerups.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/predator.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

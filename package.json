@@ -1,0 +1,11 @@
+{
+  "name": "savage-run",
+  "version": "1.0.0",
+  "description": "Savage Run — A next-generation 3D survival runner with AI pathfinding",
+  "scripts": {
+    "dev": "npx -y http-server . -p 8085 --cors -c-1 -o",
+    "start": "npx -y http-server . -p 8085 --cors -c-1 -o"
+  },
+  "keywords": ["game", "3d", "three.js", "survival-runner", "a-star"],
+  "license": "MIT"
+}
